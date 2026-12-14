@@ -1,0 +1,8 @@
+Eldrich Herdr tabs
+Based on the sheet-tabs mod from Herdr Desktop v0.1.20.
+Source: https://github.com/herdrdev/herdr-app/tree/v0.1.20/defaults/mods/sheet-tabs
+The upstream code in main.js and sidebar.js is distributed under Apache-2.0.
+See the LICENSE file in this directory.
+
+Shore changes the tab borders, active state, spacing and sidebar defaults.
+The UI uses icons from the installed copy of Herdr Desktop.

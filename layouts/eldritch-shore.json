@@ -1,0 +1,326 @@
+{
+  "id": "root",
+  "type": "row",
+  "title": "Eldrich Herdr",
+  "preview": "mods/eldritch-shore/assets/order/eye.png",
+  "options": {
+    "sidebar_button": {
+      "kind": "choice",
+      "label": "Sidebar button",
+      "description": "What clicking the sidebar button does.",
+      "default": "rail",
+      "choices": [
+        {
+          "value": "rail",
+          "label": "Fold to rail"
+        },
+        {
+          "value": "hide",
+          "label": "Hide"
+        }
+      ]
+    }
+  },
+  "titlebar": "none",
+  "traffic_lights": [
+    12,
+    16
+  ],
+  "background": "chrome",
+  "children": [
+    {
+      "id": "sidebar",
+      "type": "column",
+      "size": {
+        "px": 246
+      },
+      "min": 44,
+      "max": 480,
+      "children": [
+        {
+          "id": "sidebar-top",
+          "type": "block",
+          "size": {
+            "px": 46
+          },
+          "window_drag": true,
+          "content": {
+            "mod": "sheet-side",
+            "props": {
+              "part": "top"
+            }
+          }
+        },
+        {
+          "id": "order-register",
+          "type": "block",
+          "content": {
+            "mod": "eldritch-shore",
+            "props": {
+              "role": "register"
+            }
+          }
+        },
+        {
+          "id": "sidebar-footer",
+          "type": "block",
+          "size": {
+            "px": 32
+          },
+          "content": {
+            "mod": "sheet-side",
+            "props": {
+              "part": "foot"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "work",
+      "type": "column",
+      "children": [
+        {
+          "id": "tabs",
+          "type": "block",
+          "size": {
+            "px": 46
+          },
+          "window_drag": true,
+          "content": {
+            "mod": "eldritch-shore-tabs"
+          }
+        },
+        {
+          "id": "eldritch",
+          "type": "block",
+          "size": {
+            "weight": 3
+          },
+          "min": 96,
+          "content": {
+            "mod": "eldritch-shore",
+            "props": {
+              "role": "watch"
+            }
+          }
+        },
+        {
+          "id": "work-body",
+          "type": "row",
+          "size": {
+            "weight": 2
+          },
+          "min": 180,
+          "children": [
+            {
+              "id": "sheet-left-margin",
+              "type": "row",
+              "size": {
+                "px": 8
+              },
+              "hidden": true,
+              "children": []
+            },
+            {
+              "id": "sheet",
+              "type": "row",
+              "children": [
+                {
+                  "id": "order-terminal",
+                  "type": "column",
+                  "resizable": false,
+                  "children": [
+                    {
+                      "id": "order-rail-top",
+                      "type": "block",
+                      "size": {
+                        "px": 14
+                      },
+                      "content": {
+                        "mod": "eldritch-shore",
+                        "props": {
+                          "role": "rail",
+                          "side": "top"
+                        }
+                      }
+                    },
+                    {
+                      "id": "order-terminal-body",
+                      "type": "row",
+                      "resizable": false,
+                      "children": [
+                        {
+                          "id": "order-rail-left",
+                          "type": "block",
+                          "size": {
+                            "px": 6
+                          },
+                          "content": {
+                            "mod": "eldritch-shore",
+                            "props": {
+                              "role": "rail",
+                              "side": "left"
+                            }
+                          }
+                        },
+                        {
+                          "id": "main",
+                          "type": "block",
+                          "content": {
+                            "tab": "active",
+                            "pane": {
+                              "gap": 3,
+                              "background": "background",
+                              "border": {
+                                "width": 1,
+                                "color": "#324747"
+                              },
+                              "focus": {
+                                "width": 1,
+                                "color": "#d4a371"
+                              },
+                              "lone": true,
+                              "header": {
+                                "content": {
+                                  "mod": "eldritch-shore",
+                                  "props": {
+                                    "role": "pane"
+                                  }
+                                },
+                                "height": 36,
+                                "position": "top",
+                                "reveal": "always"
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "id": "order-rail-right",
+                          "type": "block",
+                          "size": {
+                            "px": 6
+                          },
+                          "content": {
+                            "mod": "eldritch-shore",
+                            "props": {
+                              "role": "rail",
+                              "side": "right"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "order-rail-bottom",
+                      "type": "block",
+                      "size": {
+                        "px": 14
+                      },
+                      "content": {
+                        "mod": "eldritch-shore",
+                        "props": {
+                          "role": "rail",
+                          "side": "bottom"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "panel",
+                  "type": "column",
+                  "hidden": true,
+                  "size": {
+                    "px": 368
+                  },
+                  "min": 280,
+                  "max": 900,
+                  "children": [
+                    {
+                      "id": "panel-body",
+                      "type": "stack",
+                      "active": "files",
+                      "children": [
+                        {
+                          "id": "files",
+                          "type": "block",
+                          "content": {
+                            "mod": "files",
+                            "props": {
+                              "bare": true
+                            }
+                          }
+                        },
+                        {
+                          "id": "changes",
+                          "type": "block",
+                          "content": {
+                            "mod": "changes",
+                            "props": {
+                              "bare": true
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "theme": "graphite",
+  "terminal_opacity": 1,
+  "terminal_padding": [
+    10,
+    8
+  ],
+  "colors": {
+    "canvas": "#051a20",
+    "chrome": "#0a1f24",
+    "surface": "#0e2428",
+    "background": "#051a20",
+    "popover": "#0e2428",
+    "raised": "#193235",
+    "hover": "#223d3d",
+    "selected": "#23473b",
+    "border": "#536560",
+    "input": "#637d72",
+    "foreground": "#e4deca",
+    "muted": "#aec0b5",
+    "dim": "#91a89f",
+    "accent": "#85d7a7",
+    "accent_foreground": "#051a20",
+    "solid": "#d4a371",
+    "solid_foreground": "#051a20",
+    "working": "#85d7a7",
+    "blocked": "#edb568",
+    "done": "#d9cfad",
+    "idle": "#8dc2e6",
+    "unknown": "#91a89f",
+    "terminal_foreground": "#e4deca",
+    "cursor": "#a6e2bb",
+    "selection": "#345348",
+    "ring": "#a8aeb0",
+    "ansi0": "#283b3c",
+    "ansi1": "#db8779",
+    "ansi2": "#85c29a",
+    "ansi3": "#e0b076",
+    "ansi4": "#86b6c9",
+    "ansi5": "#b19db4",
+    "ansi6": "#83c0b2",
+    "ansi7": "#d7d8c8",
+    "ansi8": "#849c96",
+    "ansi9": "#f4a398",
+    "ansi10": "#ace0b5",
+    "ansi11": "#f9cc8a",
+    "ansi12": "#a3d3e6",
+    "ansi13": "#cbb1d1",
+    "ansi14": "#a1d6c7",
+    "ansi15": "#f3efde"
+  }
+}
