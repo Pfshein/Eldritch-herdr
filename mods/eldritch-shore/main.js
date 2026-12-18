@@ -3,7 +3,7 @@ import { agents, terminals, spaces, focused, props, run, window as herdrWindow }
 import { collectAgents, assignSlots, pageCount, visibleAgents } from "./model.js";
 import {
   stations, zones, environment, compactLayers, deepLayer, bars, map, compactAt,
-  spans, bridgeGeometry, viewFrame, compactFrame, project, actorBox, inscription, channelRuins, cageHeight
+  spans, bridgeGeometry, viewFrame, compactFrame, project, actorBoxes, inscription, channelRuins
 } from "./world.js";
 import { cue, deepViewports } from "./tide.js";
 import { shellBlock, frameWatch, palette } from "./order.js";
@@ -111,15 +111,10 @@ export default class Shore extends View {
     const runes = image(art + "environment/" + inscription[0] + ".webp").id("shore-inscription");
     panel.child(place(runes, project(inscription, frame)));
     const shown = visibleAgents(roster, this.slots, zones, this.page);
-    const counts = {};
-    for (const a of shown) counts[a.status] = (counts[a.status] ?? 0) + 1;
-    const waveHeight = cageHeight(shown);
-    const bodies = shown.map(agent => ({
-      agent, box: actorBox(agent, counts[agent.status], frame, this.slots[agent.address].index, waveHeight)
-    }));
+    const bodies = actorBoxes(shown, this.slots, frame);
     for (const {agent, box} of bodies) {
       // The native image player keeps its frame against this stable per-agent ID.
-      panel.child(place(image(art + box.file).id("shore-body-" + agent.address), box.sprite ?? box));
+      panel.child(place(image(art + box.file).id("shore-body-" + agent.address), box.sprite));
     }
     panel.child(draw("environment/",project(bars,frame)));
     // Give clicks to the agent even when the cage bars are drawn over it.

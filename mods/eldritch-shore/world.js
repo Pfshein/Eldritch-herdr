@@ -21,8 +21,9 @@ export const environment = [
   ["layers/camp", -92, 28, 611, 306],
   // The bridge sits on the camp steps and disappears behind the firepit's rear parapet.
   ["layers/bridge-camp-fire", 166, 311, 84, 87],
-  ["layers/cage", 1007, 0, 604, 399],
-  ["layers/bridge-cage-pier", 1288, 290, 138, 158],
+  // Leave room under the roof for two full-height rows, even with raised hands.
+  ["layers/cage", 936, 0, 746, 499],
+  ["layers/bridge-cage-pier", 1288, 352, 138, 96],
   ["layers/bonfire", -119, 323, 655, 422],
   ["layers/altar", 425, 503, 686, 413],
   ["layers/pier", 1037, 352, 638, 498],
@@ -30,7 +31,7 @@ export const environment = [
   deepLayer,
 ];
 export const compactLayers = environment.filter(layer => layer[0] === "layers/vortex" || layer === deepLayer);
-export const bars = ["overlays/cage-front", 1111, 73, 396, 140];
+export const bars = ["overlays/cage-front", 1064, 91, 489, 175];
 export const inscription = ["overlays/inscription", 1217, 548, 386, 134];
 export const banks = {
   ...Object.fromEntries(shoreRuins.map(([name,x]) => [name, x < 0 ? -1 : 1])),
@@ -43,27 +44,30 @@ export const spans = {
   "layers/bridge-altar-pier": { cut:76, tile:108, from:0, to:1 },
 };
 export const stations = {
-  idle: { label: "Idle", place: "Camp", bank: -1, ink: "#8dc2e6", single: 102, crowd: 58 },
-  working: { label: "Working", place: "Altar", bank: 0, ink: "#85d7a7", single: 124, crowd: 71 },
-  blocked: { label: "Blocked", place: "Cage", bank: 1, ink: "#edb568", single: 104, crowd: 52 },
-  done: { label: "Done", place: "Pier", bank: 1, ink: "#d9cfad", single: 120, crowd: 70 },
-  error: { label: "Error", place: "Bonfire", bank: -1, ink: "#ef9287", single: 110, crowd: 62 },
+  idle: { label: "Idle", place: "Camp", bank: -1, ink: "#8dc2e6", height: 102 },
+  working: { label: "Working", place: "Altar", bank: 0, ink: "#85d7a7", height: 124 },
+  blocked: { label: "Blocked", place: "Cage", bank: 1, ink: "#edb568", height: 104 },
+  done: { label: "Done", place: "Pier", bank: 1, ink: "#d9cfad", height: 120 },
+  error: { label: "Error", place: "Bonfire", bank: -1, ink: "#ef9287", height: 110 },
 };
+// Adjacent slots leave at least this much room for a click target. Sprites
+// and their effects can extend further without stealing a neighbour's clicks.
+const targetWidth = 42;
 // The front rail has eleven bays. The two sloping side walls take up the
 // outermost bays in the back row. Fill from the middle towards the sides.
 const columns = [0,-2,2,-4,4,-1,1,-3,3,-5,5];
-const cageRow = (y, count) => columns.slice(0,count).map(i => [1309 + 34*i, y]);
+const cageRow = (y, count) => columns.slice(0,count).map(i => [1309 + targetWidth*i, y]);
 export const zones = {
-  idle: [[214,214],[285,214],[143,214],[361,201],[105,174],
-         [180,161],[248,161],[320,172],[15,203],[405,183]],
-  working: [[768,720],[672,726],[864,726],[585,725],[951,725],
-            [628,679],[716,672],[820,672],[908,679],[816,761]],
-  done: [[1331,555],[1256,542],[1404,577],[1465,585],[1193,550],
-         [1301,496],[1368,508],[1430,531],[1290,583],[1356,616]],
+  idle: [[214,214],[298,214],[130,214],[382,206],[27,194],
+         [172,155],[256,155],[340,165],[85,155],[424,169]],
+  working: [[768,720],[664,726],[872,726],[560,725],[976,725],
+            [612,663],[716,660],[820,660],[924,663],[820,790]],
+  done: [[1331,555],[1245,534],[1417,570],[1503,597],[1159,519],
+         [1288,483],[1374,490],[1460,520],[1288,608],[1374,647]],
   // Kneel along the outer arc, leaving the brazier and its carved rim visible.
-  error: [[342,563],[68,563],[377,509],[33,509],[173,618],
-         [346,456],[113,600],[297,600],[64,456],[237,618]],
-  blocked: [...cageRow(195,11), ...cageRow(143,9)],
+  error: [[365,551],[45,551],[410,480],[0,480],[164,618],
+          [323,445],[87,445],[246,618],[88,608],[322,608]],
+  blocked: [...cageRow(250,11), ...cageRow(205,9)],
 };
 
 const outerReach = Math.max(0, ...environment.map(([, x, , w]) => Math.max(-x, x + w - map.width)));
@@ -84,8 +88,12 @@ export function viewFrame(width, height) {
   return { scale, x, y, halfGap };
 }
 
+function bankOffset(frame, bank) {
+  return frame.x + bank * (frame.halfGap ?? 0);
+}
+
 export function project([file, x, y, w, h], frame, bank = banks[file] ?? 0) {
-  const offset = frame.x + bank * (frame.halfGap ?? 0);
+  const offset = bankOffset(frame, bank);
   // Round both edges. Adjacent images must meet on fractional Windows DPI scales.
   const left = Math.round(offset + x * frame.scale);
   const top = Math.round(frame.y + y * frame.scale);
@@ -152,22 +160,20 @@ export function altarView(x) {
   return toward > 0 ? (near ? 1 : 3) : (near ? 2 : 4);
 }
 
-// A small group can use the full height of the opening. Check the actual
-// occupied slots because an agent can retain a rear seat as others leave.
-export function cageHeight(shown) {
-  const prisoners = shown.filter(a => a.status === "blocked");
-  if (prisoners.length <= 1) return stations.blocked.single;
-  if (prisoners.some(({point:[x,y]}) => y !== zones.blocked[0][1] ||
-      x-42 < bars[1] || x+42 > bars[1]+bars[3])) return stations.blocked.crowd;
-  const xs = prisoners.map(a => a.point[0]).sort((a,b) => a-b);
-  return xs.some((x,i) => i>0 && x-xs[i-1]<68) ? 62 : 84;
-}
+// Source width, height and foot position in units of a 512-high costume.
+// Include the extra space for the raised arms, scrolls and halos.
+const spriteMetrics = {
+  idle: [256, 512, 496],
+  working: [640, 672, 656],
+  blocked: [512, 544, 528],
+  done: [416, 512, 496],
+  error: [512, 512, 488],
+};
 
-export function actorBox(agent, count, frame, slotIndex = 0, blockedHeight = stations.blocked.crowd) {
-  // A lone survivor can still own an outer or back-row slot after others leave.
-  const [x,y] = agent.status === "blocked" && count === 1 ? zones.blocked[0] : agent.point;
+function actorBox(agent, frame, slotIndex) {
+  const [x,y] = agent.point;
   const station = stations[agent.status];
-  const h = count === 1 ? station.single : agent.status === "blocked" ? blockedHeight : station.crowd;
+  const h = station.height;
   let file = `actors/${agent.status}.png`;
   if (agent.status === "idle") file = `actors/idle-${slotIndex % 3}.webp`;
   if (agent.status === "working") file = `actors/working-${altarView(x)}.webp`;
@@ -175,22 +181,35 @@ export function actorBox(agent, count, frame, slotIndex = 0, blockedHeight = sta
   if (agent.status === "done") file = `actors/scroll-${slotIndex % 3}.webp`;
   if (agent.status === "error") file = `actors/madness-${slotIndex % 3}.webp`;
   const unit = h / 512;
-  const box = project([file, x - 128 * unit, y - 496 * unit, 256 * unit, h], frame, station.bank);
-  if (agent.status === "working") {
-    // The effect extends 192 source units to either side and 160 above.
-    // Keep the 256 × 512 hit target and foot anchor shared with the other states.
-    box.sprite = project([file, x - 320 * unit, y - 656 * unit, 640 * unit, 672 * unit], frame, station.bank);
-  } else if (agent.status === "blocked") {
-    // Let the hands sweep past the click target without moving the feet.
-    box.sprite = project([file, x - 256 * unit, y - 528 * unit, h, 544 * unit], frame, station.bank);
-  } else if (agent.status === "done") {
-    // The scroll and its light extend 80 units past each side of the costume.
-    box.sprite = project([file, x - 208 * unit, y - 496 * unit, 416 * unit, h], frame, station.bank);
-  } else if (agent.status === "error") {
-    // Keep the halo outside the hit target and the knees on the old slot.
-    box.sprite = project([file, x - 256 * unit, y - 488 * unit, h, h], frame, station.bank);
-  }
+  const box = project([file, x - targetWidth/2, y - 496 * unit, targetWidth, h], frame, station.bank);
+  // Round the sprite size independently of its position. Rounding both edges
+  // as for map tiles would make adjacent slots differ by a pixel at some DPIs.
+  const [width, height, feet] = spriteMetrics[agent.status];
+  const px = unit * frame.scale;
+  const centre = bankOffset(frame, station.bank) + x * frame.scale;
+  const above = Math.round(feet * px);
+  const below = Math.round((height - feet) * px);
+  box.sprite = {
+    file, x:Math.round(centre - width * px / 2), y:Math.round(frame.y + y * frame.scale) - above,
+    w:Math.max(1, Math.round(width * px)), h:Math.max(1, above + below),
+  };
   return box;
+}
+
+export function actorBoxes(shown, slots, frame) {
+  // visibleAgents returns the back row first. Only the exposed part of a
+  // rear cultist should receive clicks when a front seat is occupied.
+  const cage = new Map();
+  return shown.map(agent => {
+    const box = actorBox(agent, frame, slots[agent.address].index);
+    if (agent.status === "blocked") {
+      const column = agent.point[0];
+      const rear = cage.get(column);
+      if (rear) rear.h = Math.max(1, box.y - rear.y);
+      cage.set(column, box);
+    }
+    return {agent, box};
+  });
 }
 
 // Keep both original bridge landings. The extra run repeats level stone arches
