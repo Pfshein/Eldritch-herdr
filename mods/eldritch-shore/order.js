@@ -1,6 +1,6 @@
 import { div, image, svg } from "gpui-kit";
-import { agents, focused, layout, panes, run, spaces, terminals } from "herdr";
-import { agentDisplayName, collectAgents } from "./model.js";
+import { agents, focused, layout, panes, run, setAgentOrder, shared, spaces, terminals } from "herdr";
+import { agentDisplayName, sidebarAgents } from "./model.js";
 import { stations } from "./world.js";
 
 const art = "mods/eldritch-shore/assets/order/";
@@ -55,12 +55,6 @@ function statusLabel(status) {
     .child(div().text_size(11).text_color(stations[status].ink).child(statusText[status]));
 }
 
-function activeRoster() {
-  const allSpaces = spaces();
-  const space = allSpaces.find(space => space.active) ?? allSpaces.find(space => space.id === focused()?.space);
-  return { allSpaces, here: space?.id, roster: collectAgents(agents(), terminals(), space?.id, space?.tabs) };
-}
-
 function spaceEye(id, chosen) {
   // Reveal the eye from the centre without resizing the icon or moving the name.
   const lid = svg(art + "space-closed.svg").id("order-lid-" + id)
@@ -73,10 +67,18 @@ function spaceEye(id, chosen) {
 }
 
 function register() {
-  const {allSpaces, here, roster} = activeRoster();
+  const allSpaces = spaces();
+  const focus = focused();
+  const here = allSpaces.find(space => space.active)?.id ?? focus?.space;
+  const current = focus?.shown ?? focus?.agent ?? focus?.terminal;
+  const names = new Map(allSpaces.map(s => [s.id, s.name]));
+  const roster = sidebarAgents(allSpaces, agents(), terminals(), shared("agents.sort") === "grouped");
+  // Peek-only helpers have no pane to visit with the native navigation keys.
+  setAgentOrder(roster.filter(a => a.pane).map(a => a.address));
   // Match sheet-side's own compact breakpoint, including a manually resized sidebar.
   const sidebar = layout()?.children?.find(node => node.id === "sidebar");
-  const folded = (sidebar?.size?.px ?? 246) < 160;
+  const width = sidebar?.size?.px ?? 246;
+  const folded = width < 160;
   const list = div().id("order-register-list").flex_1().min_h(0).overflow_y_scrollbar().px(folded ? 2 : 9);
   const section = name => row().h(33).gap(8).child(title(name, 17))
     .child(div().flex_1().h(1).bg(palette.seam));
@@ -84,19 +86,21 @@ function register() {
   list.child(spacesHead.child(button("order-new-space", "+", "New space", () => run("space.new", {}))));
   for (const space of allSpaces) {
     const chosen = space.id === here;
-    const entry = row().id("order-space-" + space.id).h(34).gap(6).px(folded ? 0 : 8).cursor_pointer()
+    const entry = row().id("order-space-" + space.id).flex_none().h(34).gap(6).px(folded ? 0 : 8).cursor_pointer()
       .border_l(3).border_color(chosen ? palette.jade : palette.seam).bg(chosen ? palette.selected : ink)
       .hover(el => el.bg(palette.hover)).tooltip(space.name).accessibility_label(space.name)
       .on_click(() => run("space.select", {id:space.id}))
       .child(spaceEye(space.id, chosen));
     list.child(folded ? entry.justify_center().pr(3) : entry.child(title(space.name, 15)));
   }
-  list.child(folded ? div().h(1).my(6).bg(palette.seam) : section("Agents"));
+  list.child(folded ? div().h(1).my(6).bg(palette.seam) : section("Agents · " + roster.length));
   for (const agent of roster) {
-    const label = agent.name + " · " + statusText[agent.status];
-    const entry = row().id("order-agent-" + agent.address).h(43).gap(6).px(2).cursor_pointer()
+    const space = names.get(agent.space) || agent.space;
+    const label = [space, agent.name, statusText[agent.status]].join(" · ");
+    const entry = row().id("order-agent-" + agent.address).flex_none().h(43).gap(6).px(2).cursor_pointer()
+      .bg(current === agent.address ? palette.selected : ink)
       .border_b(1).border_color(palette.seam).hover(el => el.bg(palette.hover))
-      .tooltip(folded ? label : agent.name).accessibility_label(label)
+      .tooltip(label).accessibility_label(label)
       .on_click(() => run(agent.pane ? "pane.focus" : "terminal.peek",
         agent.pane ? {pane:agent.pane} : {terminal:agent.address}));
     if (folded) {
@@ -104,9 +108,12 @@ function register() {
         .child(div().absolute().right(0).bottom(0).size(9).rounded_full()
           .border_1().border_color(ink).bg(stations[agent.status].ink)));
     } else {
-      entry.child(portrait(32))
-        .child(div().flex_1().min_w(0).child(title(agent.name, 14)))
-        .child(statusLabel(agent.status));
+      const details = div().flex().flex_col().flex_1().min_w(0)
+        .child(title(agent.name, 14))
+        .child(div().text_size(11).text_color(palette.muted).truncate().child(space));
+      entry.child(portrait(32)).child(details)
+        .child(width < 210 ? div().size(7).flex_none().rounded_full().bg(stations[agent.status].ink)
+          : statusLabel(agent.status));
     }
     list.child(entry);
   }

@@ -40,7 +40,8 @@ You can also select **Eldrich Herdr** with **Ctrl+Shift+L**. Use the same menu t
 
 ## Using the shore
 
-- Select a space to open its eye. The register follows that space and its live helpers.
+- Select a space to open its eye and show its cultists on the map.
+- **Agents** lists agents and live helpers from every space. Each row shows the space below the name. Click a row to jump straight to its pane or preview a helper. Hover over a portrait in the folded sidebar for the same details.
 - Hover over a cultist for its name, status and station. Select it to focus a pane or peek at a helper.
 - Page arrows appear when a station fills up. Drag the divider to 300 px or less for a compact view. The register still lists the agents.
 - The sidebar button folds the register into a narrow rail. In Settings → Look, choose **Hide** to collapse it completely. Restore it from the tab bar.

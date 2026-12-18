@@ -15,38 +15,61 @@ export function agentDisplayName(agent, terminal, tab, pane) {
     || (terminal?.parent ? "Subagent" : "Cultist");
 }
 
-export function collectAgents(list, terminals, spaceId, tabs = []) {
-  if (!spaceId) return [];
+// The map supplies one space. The sidebar supplies every space in display order.
+// A listed terminal always belongs to its own space, even if it has a parent.
+function rosterFor(spaces, list, terminals) {
+  const tabs = new Map(spaces.map(s => [s.id, new Map((s.tabs ?? []).map(tab => [tab.id,tab]))]));
   const raw = new Map(terminals.map(t => [t.address,t]));
-  const listed = new Map(list.map(a => [a.address,a]));
-  const tabsById = new Map(tabs.map(tab => [tab.id, tab]));
-  const result = new Map();
-  const statusOf = (t,a) => t?.status === "error" ? "error" : a?.status ?? t?.status;
-  const put = (t,a) => {
-    const status = statusOf(t,a);
-    if (!statusOrder.includes(status)) return false;
-    const address = a?.address ?? t.address;
-    const name = agentDisplayName(a, t, tabsById.get(a?.tab));
-    result.set(address, {address, status, name, parent:t?.parent ?? null, pane:a?.pane ?? null});
-    return true;
-  };
-  for (const a of list) {
-    if (a.space !== spaceId) continue;
-    const t=raw.get(a.address);
-    if (t && t.state !== "live") continue;
-    put(t,a);
+  const listed = new Set(list.map(a => a.address));
+  const children = new Map();
+  for (const t of terminals) {
+    if (!t.parent || t.state !== "live" || listed.has(t.address)) continue;
+    if (!children.has(t.parent)) children.set(t.parent, []);
+    children.get(t.parent).push(t);
   }
-  // Descendants without their own pane inherit the parent's space.
-  // Never import a visible agent belonging to another space.
-  let changed=true;
-  while(changed) {
-    changed=false;
-    for(const t of terminals) {
-      if(t.state !== "live" || result.has(t.address) || listed.has(t.address) || !result.has(t.parent)) continue;
-      if(put(t,null)) changed=true;
+
+  const result = new Map();
+  function add(space, t, a) {
+    const status = t?.status === "error" ? "error" : a?.status ?? t?.status;
+    if (!statusOrder.includes(status)) return;
+    const address = a?.address ?? t.address;
+    const name = agentDisplayName(a, t, tabs.get(space).get(a?.tab));
+    result.set(address, {address, status, name, space, parent:t?.parent ?? null, pane:a?.pane ?? null});
+  }
+  for (const a of list) {
+    if (!tabs.has(a.space)) continue;
+    const t = raw.get(a.address);
+    if (t && t.state !== "live") continue;
+    add(a.space,t,a);
+  }
+  // Map iteration visits newly appended helpers, including nested descendants.
+  for (const parent of result.values()) {
+    for (const t of children.get(parent.address) ?? []) {
+      if (!result.has(t.address)) add(parent.space,t,null);
     }
   }
-  return [...result.values()].sort((a,b)=>a.address.localeCompare(b.address));
+  return [...result.values()];
+}
+
+export function collectAgents(list, terminals, spaceId, tabs = []) {
+  if (!spaceId) return [];
+  return rosterFor([{id:spaceId, tabs}], list, terminals)
+    .sort((a,b) => a.address.localeCompare(b.address));
+}
+
+const urgency = {error:5, blocked:4, done:3, working:2, idle:1};
+
+export function sidebarAgents(spaces, list, terminals, grouped = false) {
+  const source = new Map(list.map(a => [a.address,a]));
+  const order = new Map(spaces.map((s,i) => [s.id,i]));
+  const roster = rosterFor(spaces, list, terminals);
+  return roster.sort((a,b) => {
+    const left = source.get(a.address), right = source.get(b.address);
+    const pins = Number(Boolean(right?.pinned)) - Number(Boolean(left?.pinned));
+    if (pins) return pins;
+    if (grouped) return order.get(a.space) - order.get(b.space);
+    return urgency[b.status] - urgency[a.status] || (right?.seq ?? 0) - (left?.seq ?? 0);
+  });
 }
 
 export function assignSlots(agents, zones, previous = {}) {
