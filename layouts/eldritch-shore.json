@@ -19,6 +19,17 @@
           "label": "Hide"
         }
       ]
+    },
+    "new_year_hat": {
+      "kind": "choice",
+      "label": "Cthulhu’s New Year hat",
+      "description": "Auto shows the hat from December 15 through January 14.",
+      "default": "auto",
+      "choices": [
+        { "value": "auto", "label": "Auto" },
+        { "value": "always", "label": "Always" },
+        { "value": "off", "label": "Off" }
+      ]
     }
   },
   "titlebar": "none",

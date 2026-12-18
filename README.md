@@ -45,6 +45,7 @@ You can also select **Eldrich Herdr** with **Ctrl+Shift+L**. Use the same menu t
 - Hover over a cultist for its name, status and station. Select it to focus a pane or peek at a helper.
 - Page arrows appear when a station fills up. Drag the divider to 300 px or less for a compact view. The register still lists the agents.
 - The sidebar button folds the register into a narrow rail. In Settings → Look, choose **Hide** to collapse it completely. Restore it from the tab bar.
+- In **Settings → Look → Cthulhu’s New Year hat**, choose **Off** to remove the hat or **Always** to keep it year-round. The default **Auto** shows it from December 15 through January 14, using your local date. Update both the layout JSON and the shore mod to get the control.
 
 ## License
 

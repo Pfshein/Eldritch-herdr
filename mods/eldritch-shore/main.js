@@ -1,11 +1,11 @@
 import { View, div, image } from "gpui-kit";
-import { agents, terminals, spaces, focused, props, run, window as herdrWindow } from "herdr";
+import { agents, terminals, spaces, focused, layoutOptions, props, run, window as herdrWindow } from "herdr";
 import { collectAgents, assignSlots, pageCount, visibleAgents } from "./model.js";
 import {
   stations, zones, environment, compactLayers, deepLayer, bars, map, compactAt,
   spans, bridgeGeometry, viewFrame, compactFrame, project, actorBoxes, inscription, channelRuins
 } from "./world.js";
-import { cue, deepViewports } from "./tide.js";
+import { cue, deepViewports, hatBox, showNewYearHat } from "./tide.js";
 import { shellBlock, frameWatch, palette } from "./order.js";
 
 const art = "mods/eldritch-shore/assets/";
@@ -103,6 +103,10 @@ export default class Shore extends View {
           const section = place(div().overflow_hidden(),clip);
           section.child(place(image(art + file).id(id),sprite));
           panel.child(section);
+        }
+        if (showNewYearHat(layoutOptions().new_year_hat)) {
+          const hat = image(art + "environment/overlays/new-year-hat.webp").id("shore-new-year-hat");
+          panel.child(place(hat, hatBox(box)));
         }
       } else if (frame.halfGap >= 1 && spans[layer[0]]) drawBridge(panel,layer,frame);
       else panel.child(draw("environment/",project(layer,frame)));

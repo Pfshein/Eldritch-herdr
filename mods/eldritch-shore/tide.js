@@ -13,6 +13,19 @@ export const tracks = [
   {file:"environment/layers/deep-foam.webp", id:"shore-foam", height:foamHeight},
 ];
 
+export function showNewYearHat(mode, today = new Date()) {
+  if (mode !== "auto") return mode === "always";
+  const month = today.getMonth(), day = today.getDate();
+  return (month === 11 && day >= 15) || (month === 0 && day <= 14);
+}
+
+// Attach to the full creature frame, above the crop used by both eye colours.
+// The hat's native six-second loop follows the crown through one breath.
+export function hatBox(box) {
+  const sx = box.w / deepLayer[3], sy = box.h / deepLayer[4];
+  return {x:box.x + 263*sx, y:box.y + 7*sy, w:224*sx, h:158*sy};
+}
+
 // Only the eye colour uses a timer. It changes the crop of the same playing
 // image, leaving its native frame index intact even if the callback is late.
 const firstPulse = 60_000;

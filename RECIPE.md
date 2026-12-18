@@ -19,7 +19,8 @@ An animated map of Innsmouth sits above the active terminal. Cthulhu watches the
 - Keep the map scoped to the selected space. A single click in Agents focuses a pane in any space or opens a preview for a helper without a pane. List pinned agents first, then use Herdr's shared priority or space order. Match keyboard navigation to the listed panes.
 - The register plus creates a space. Switching spaces opens the selected eye in 160 ms, closes the old one in 110 ms and resets the map page. Folding the sidebar keeps the eyes, portraits and status dots. The optional Hide mode leaves a restore button on the tab strip.
 - Click a tab to select, double-click to rename, drag to reorder, right-click for the tab menu and scroll the wheel to cycle tabs. Panel choices follow the space. Use the existing layout picker to switch back. No custom key bindings are required.
-- The six-second breath repeats at 30 fps. The eyes glow red after a minute, then every two minutes. At 300 px tall or less only the creature and vortex remain on the map. All agents remain in the register.
+- The six-second breath repeats at 30 fps. The eyes glow red after a minute, then every two minutes. At 300 px tall or less the map shows Cthulhu and the vortex. All agents remain in the register.
+- **Cthulhu’s New Year hat** in Settings → Look applies to both map sizes. Auto shows it from December 15 through January 14 on the local calendar. Always and Off override the dates. Draw the six-second `environment/overlays/new-year-hat.webp` loop on the full creature frame, outside the two eye crops.
 
 ## Built from
 
@@ -47,3 +48,4 @@ Keep the placement logic in `model.js`, the 1536 × 870 coordinate grid, zones a
 3. Switch spaces, fold and restore the sidebar, then try Hide and restore from the tab bar. Select an agent and a helper. Verify both actions and their status indicators.
 4. Check a roster with 11 working agents and page to the last one. Check a failed agent appears at the fire. Switch back to the original layout without changing keys or settings files.
 5. In two spaces, run agents with matching names. Verify both rows show their own space. Select the background agent in one click and verify the map follows it. Repeat with the sidebar folded.
+6. Switch the hat between Always and Off in full and compact views. Verify that only the hat changes, then restore Auto.
